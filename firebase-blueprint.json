@@ -1,0 +1,406 @@
+{
+  "entities": {
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A customer messaging session tracked in Firestore.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "lastMessageText": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "lastSender": {
+          "type": "string",
+          "enum": ["customer", "remote", "welcome"]
+        },
+        "messageCount": {
+          "type": "number"
+        },
+        "unreadByAdmin": {
+          "type": "number"
+        },
+        "welcomeSent": {
+          "type": "boolean"
+        },
+        "secondReplySent": {
+          "type": "boolean"
+        },
+        "thirdReplySent": {
+          "type": "boolean"
+        },
+        "fourthReplySent": {
+          "type": "boolean"
+        },
+        "welcomeCallUsed": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "customerLabel",
+        "lastMessageText",
+        "lastSender",
+        "messageCount",
+        "unreadByAdmin",
+        "welcomeSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "An individual message inside a conversation.",
+      "type": "object",
+      "properties": {
+        "sender": {
+          "type": "string",
+          "enum": ["customer", "remote", "welcome"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "delivered", "seen"]
+        },
+        "audioId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "audioMimeType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "audioDurationSec": {
+          "type": "number"
+        },
+        "imageDataUrl": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "attachmentName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "attachmentKind": {
+          "type": "string",
+          "enum": ["image", "file"]
+        },
+        "attachmentSize": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["sender", "text", "status", "createdAt"]
+    },
+    "WelcomeSettings": {
+      "title": "WelcomeSettings",
+      "description": "Global auto-reply toggle managed by the admin.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["enabled", "updatedAt"]
+    },
+    "BrandProfile": {
+      "title": "BrandProfile",
+      "description": "Header display name and profile logo configured by the admin.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "logoDataUrl": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "appIconDataUrl": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["displayName", "logoDataUrl", "updatedAt"]
+    },
+    "WelcomeItem": {
+      "title": "WelcomeItem",
+      "description": "An ordered auto-reply text or audio item configured by the admin.",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "audio"]
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "audioId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["order", "type", "text", "updatedAt"]
+    },
+    "AudioChunk": {
+      "title": "AudioChunk",
+      "description": "A chunked base64 segment of a voice note or welcome audio file.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "number"
+        },
+        "totalChunks": {
+          "type": "number"
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "data": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["index", "totalChunks", "mimeType", "data", "createdAt"]
+    },
+    "WelcomeCallSettings": {
+      "title": "WelcomeCallSettings",
+      "description": "Admin-configured welcome video call settings stored in Firestore.",
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "videoId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "videoFileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "videoMimeType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "videoDurationSec": {
+          "type": "number"
+        },
+        "callDurationSec": {
+          "type": "number"
+        },
+        "ringDurationSec": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "enabled",
+        "videoId",
+        "videoFileName",
+        "videoMimeType",
+        "videoDurationSec",
+        "callDurationSec",
+        "ringDurationSec",
+        "updatedAt"
+      ]
+    },
+    "VideoChunk": {
+      "title": "VideoChunk",
+      "description": "A chunked base64 segment of the welcome video call file.",
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "number"
+        },
+        "totalChunks": {
+          "type": "number"
+        },
+        "mimeType": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "data": {
+          "type": "string",
+          "maxLength": 500000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["index", "totalChunks", "mimeType", "data", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/conversations/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/Conversation"
+      },
+      "description": "Customer chat session metadata."
+    },
+    "/conversations/{sessionId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/Message"
+      },
+      "description": "Messages belonging to a specific customer conversation."
+    },
+    "/settings/welcome": {
+      "schema": {
+        "$ref": "#/entities/WelcomeSettings"
+      },
+      "description": "Admin toggle for 1st message welcome sequence."
+    },
+    "/settings/welcome/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WelcomeItem"
+      },
+      "description": "Ordered 1st message welcome text and audio items."
+    },
+    "/settings/secondReply": {
+      "schema": {
+        "$ref": "#/entities/WelcomeSettings"
+      },
+      "description": "Admin toggle for 2nd message follow-up sequence."
+    },
+    "/settings/secondReply/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WelcomeItem"
+      },
+      "description": "Ordered 2nd message follow-up text and audio items."
+    },
+    "/settings/thirdReply": {
+      "schema": {
+        "$ref": "#/entities/WelcomeSettings"
+      },
+      "description": "Admin toggle for 3rd message follow-up sequence."
+    },
+    "/settings/thirdReply/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WelcomeItem"
+      },
+      "description": "Ordered 3rd message follow-up text and audio items."
+    },
+    "/settings/fourthReply": {
+      "schema": {
+        "$ref": "#/entities/WelcomeSettings"
+      },
+      "description": "Admin toggle for 4th message follow-up sequence."
+    },
+    "/settings/fourthReply/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WelcomeItem"
+      },
+      "description": "Ordered 4th message follow-up text and audio items."
+    },
+    "/settings/branding": {
+      "schema": {
+        "$ref": "#/entities/BrandProfile"
+      },
+      "description": "Publicly readable header name and logo managed by the admin."
+    },
+    "/settings/welcomeCall": {
+      "schema": {
+        "$ref": "#/entities/WelcomeCallSettings"
+      },
+      "description": "Admin-configured welcome call video and timer settings."
+    },
+    "/settings/afterCall": {
+      "schema": {
+        "$ref": "#/entities/WelcomeSettings"
+      },
+      "description": "Admin toggle for auto messages sent after 1st welcome call finishes."
+    },
+    "/settings/afterCall/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WelcomeItem"
+      },
+      "description": "Ordered text and audio items sent when 1st call ends."
+    },
+    "/settings/repeatCall": {
+      "schema": {
+        "$ref": "#/entities/WelcomeSettings"
+      },
+      "description": "Admin toggle for auto messages sent on 2nd+ call attempts."
+    },
+    "/settings/repeatCall/items/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WelcomeItem"
+      },
+      "description": "Ordered text and audio items sent when repeat call auto-disconnects."
+    },
+    "/audioFiles/{audioId}/chunks/{chunkId}": {
+      "schema": {
+        "$ref": "#/entities/AudioChunk"
+      },
+      "description": "Chunked audio data for voice messages and welcome recordings."
+    },
+    "/videoFiles/{videoId}/chunks/{chunkId}": {
+      "schema": {
+        "$ref": "#/entities/VideoChunk"
+      },
+      "description": "Chunked video data for the welcome video call."
+    }
+  }
+}
